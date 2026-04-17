@@ -1,0 +1,37 @@
+name: Node CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-test-docker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 18
+
+    - name: Install
+      run: npm install
+
+    - name: Test
+      run: npm test
+
+    - name: Docker Build
+      run: docker build -t devops-ca .
+
+    - name: Run Container & Check Health
+      run: |
+        docker run -d -p 3000:3000 --name test devops-ca
+        sleep 5
+        curl http://localhost:3000/health
+        docker stop test
